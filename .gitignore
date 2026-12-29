@@ -1,0 +1,11 @@
+# Cadence and simulation temporary files
+*.cdslck
+*.log
+*.tmp
+*.bak
+
+# Editor and operating-system files
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
