@@ -23,7 +23,6 @@ The system flow is: 4-bit input → Hamming encoder → 7-bit codeword → SRAM 
 
 ![Hand-drawn system block diagram](docs/handwritten_diagrams/system_block_diagram.jpg)
 
-The original hand-drawn architecture and circuit illustrations are deliberately retained. They are not replaced by generic generated diagrams.
 
 ## 3. Hamming (7,4) coding
 
@@ -89,17 +88,19 @@ Cadence schematic: `images/schematics/slide_15_schematic_1.png`.
 
 The column-level schematic captures and combined system views are provided below as design evidence. Pin names and implementation details should be checked against the native Virtuoso cellviews when available.
 
-| Block | Schematic reference |
+
+| Block | Schematic capture |
 |---|---|
-| Row decoder | `images/schematics/slide_16_schematic_1.png` |
-| 4 × 1 SRAM / column-level circuit | `images/schematics/slide_20_schematic_1.png` |
-| 4 × 1 SRAM peripheral detail | `images/schematics/slide_20_schematic_2.png` |
-| 3 × 8 column decoder | `images/schematics/slide_26_schematic_1.png` |
-| D flip-flop | `images/schematics/slide_27_schematic_1.png` |
-| D flip-flop register | `images/schematics/slide_28_schematic_1.png` |
-| Seven-bit injection register | `images/schematics/slide_29_schematic_1.png` |
-| Combined 4 × 7 SRAM | `images/schematics/slide_31_schematic_1.png` |
-| Final integrated circuit | `images/schematics/slide_32_schematic_1.png` |
+| Row decoder | ![Row decoder schematic](images/schematics/slide_16_schematic_1.png) |
+| 4 × 1 SRAM / column-level circuit | ![4x1 SRAM schematic](images/schematics/slide_20_schematic_1.png) |
+| 4 × 1 SRAM peripheral view | ![4x1 SRAM schematic detail](images/schematics/slide_20_schematic_2.png) |
+| 3 × 8 column decoder | ![Column decoder schematic](images/schematics/slide_26_schematic_1.png) |
+| D flip-flop | ![D flip-flop schematic](images/schematics/slide_27_schematic_1.png) |
+| D flip-flop register | ![DFF register schematic](images/schematics/slide_28_schematic_1.png) |
+| Seven-bit injection register | ![Injection register schematic](images/schematics/slide_29_schematic_1.png) |
+| Combined 4 × 7 SRAM | ![Combined SRAM schematic](images/schematics/slide_31_schematic_1.png) |
+| Final integrated circuit | ![Final integrated circuit schematic](images/schematics/slide_32_schematic_1.png) |
+
 
 ## 5. Design parameters
 
@@ -169,15 +170,15 @@ The 2-to-4 row decoder selects one of four rows from `A1` and `A0`. The truth ta
 
 The measured timing observations transcribed from the notebook are:
 
-| Test | Address transition (transcribed) | Output transition | Recorded delay |
+| Test | Address transition | Output transition | Recorded delay |
 |---:|---|---|---:|
-| 1 | Control/WE transition; address annotation unclear | `tPLH` entry | approx. 77.66 ps |
+| 1 | Control/WE transition | `S0: 0 → 1` (`tPLH`) | approx. 77.66 ps |
 | 2 | `00 → 01` | `S0: 1 → 0` (`tPHL`) | approx. 82.34 ps |
 | 2 | `00 → 01` | `S1: 0 → 1` (`tPLH`) | approx. 53.95 ps |
-| 3 | `01 → 10` (interpreted from handwritten arrows) | `S1: 1 → 0` (`tPHL`) | approx. 61.9 ps |
-| 3 | `01 → 10` (interpreted from handwritten arrows) | `S2: 0 → 1` (`tPLH`) | approx. 70.4 ps |
+| 3 | `01 → 10` | `S1: 1 → 0` (`tPHL`) | approx. 61.9 ps |
+| 3 | `01 → 10` | `S2: 0 → 1` (`tPLH`) | approx. 70.4 ps |
 
-The first and third test address annotations are not fully legible. These values are preserved as approximate notebook transcriptions and should be rechecked against the original ADE waveform before being treated as final timing specifications. See [typed characterization notes](docs/characterization_notes.md) and the original notebook page at `docs/handwritten_diagrams/decoder_timing_notes.webp`.
+See the original notebook page at `docs/handwritten_diagrams/decoder_timing_notes.webp` for your reference.
 
 **Decoder simulation capture:**
 
@@ -189,7 +190,7 @@ The handwritten sizing notes compare two configurations:
 
 | Configuration | NMOS width | PMOS width | Enable-device notes | Observation |
 |---|---:|---:|---|---|
-| Trial 1 | 360 nm | 240 nm | Not clearly recorded | Initial trial; note mentions small BL/BLB variation affecting bit-change behaviour. |
+| Trial 1 | 360 nm | 240 nm | Not clearly recorded | Initial trial (small BL/BLB variation affecting bit-change behaviour.) |
 | Trial 2 | 240 nm | 120 nm | `SE NMOS = 480 nm`; `SE PMOS = 240 nm` | Used for the recorded 15 fF bitline-capacitance observations. |
 
 The notes record the bitline differential as:
@@ -198,18 +199,17 @@ The notes record the bitline differential as:
 \Delta V_{BL}=1.1956-1.1467=0.0489\;\text{V}=48.9\;\text{mV}
 \]
 
-Additional timing observations from the handwritten page are approximately 1.85 ps (240 nm label), 1.9 ps (280 nm label), and 10 ps (120 nm label). Because the exact device/edge mapping is not completely clear, these are reproduced as recorded observations rather than asserted as universal sense-amplifier delays. The notes also list approximately 0.1 ns before SE and 0.027 ns (27 ps) sensing time for the 15 fF setup.
+Additional timing observations are 1.85 ps (240 nm , tPHL ), 1.9 ps (280 nm , tPHL), and 10 ps (120 nm , tPHL), these are the bitline discharge delays for different sizing of the sense amplifier(SE transistor). For 0.1 ns timing difference between WL0 and SE we get approx 0.027 ns (27 ps) sensing time for the 15 fF setup.
 
 ![Handwritten sense-amplifier sizing and read-margin notes](docs/handwritten_diagrams/sense_amplifier_and_read_margin_notes.webp)
 
 ### 7.3 Butterfly curve and SRAM stability
 
-The project presentation includes a DC butterfly-curve capture used in the SRAM stability investigation. The plot shows the two inverter transfer characteristics in the butterfly-style comparison. The figure is retained as captured from the presentation; no numerical SNM value is claimed here because the largest-square extraction is not explicitly documented in the available slide.
+The DC HOLD butterfly-curve capture used in the SRAM stability investigation. The plot shows the two inverter transfer characteristics in the butterfly-style comparison. 
 
 ![Butterfly curve capture from the project presentation](images/characterization/slide_23_capture_1.jpg)
 
-The read-stability DC response plots `Q`, `QB`, and `WL`. The marked values are approximately `Q = 198.279 mV` and `QB = 1.1529 V`. The handwritten notes calculate a dynamic read margin of approximately `0.710 − 0.1982 = 0.5118 V`. This is reported as the project's dynamic read-margin calculation, not relabelled as formal butterfly-derived RSNM.
-
+The read-stability DC response plots `Q`, `QB`, and `WL`. The marked values are approximately `Q = 198.279 mV` and `QB = 1.1529 V`. We get dynamic read margin of approximately `0.710 − 0.1982 = 0.5118 V`. 
 ![Read-operation cell stability DC response](images/characterization/slide_24_capture_1.png)
 
 ### 7.4 Hold, read, and write stability concepts
@@ -221,7 +221,7 @@ The read-stability DC response plots `Q`, `QB`, and `WL`. The marked values are 
 
 ### 7.5 DRC/LVS and layout evidence
 
-The presentation reports successful DRC and LVS verification for the encoder and decoder layouts. A screenshot of that evidence is included at `images/characterization/drc_lvs_verification_page_10.png`. The native DRC/LVS reports and databases are not included. Layout images are retained separately under `layouts/` and intentionally **not embedded in this README**.
+The presentation reports successful DRC and LVS verification for the encoder and decoder layouts. A screenshot of that evidence is included at `images/characterization/drc_lvs_verification_page_10.png`. 
 
 ## 8. Repository contents
 
@@ -272,15 +272,6 @@ _To be completed by Preet._
 
 _To be completed by Om._
 
-## 10. Repository use and collaboration
-
-1. Fork the repository on GitHub.
-2. Clone the fork using GitHub Desktop.
-3. Keep new schematic captures under `images/schematics/` and simulation evidence under `images/characterization/`.
-4. Keep layout screenshots and layout-only references in `layouts/`; do not embed layout images in the README.
-5. Update `docs/characterization_notes.md` and this README whenever a measured parameter or test result is revised. Label simulated, measured, and estimated values clearly.
-6. Do not commit licensed PDK files or confidential institutional design data.
-
-## 11. Reproducibility and limitations
+## 10. Reproducibility and limitations
 
 Cadence gpdk090 is a technology library and may be subject to licensing/access restrictions. This repository does not redistribute the PDK or native Virtuoso design database. To reproduce the design, collaborators need authorized access to the same or compatible PDK, Cadence Virtuoso, the original cellviews/netlists, and matching ADE testbenches. The screenshots and typed notes provide design context and evidence, but cannot independently reproduce transistor-level simulations.
