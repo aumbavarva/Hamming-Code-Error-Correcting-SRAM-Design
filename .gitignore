@@ -1,11 +1,20 @@
-# Cadence and simulation temporary files
-*.cdslck
+# Cadence / Virtuoso transient and generated files
 *.log
 *.tmp
+*.cdslck
+*.lock
+*.swp
 *.bak
 
-# Editor and operating-system files
+# Operating system / editor
 .DS_Store
 Thumbs.db
-*.swp
-*.swo
+.vscode/
+.idea/
+
+# Local simulation outputs (add selected, documented results intentionally)
+psf/
+raw/
+*.trn
+*.stb
+*.ic
